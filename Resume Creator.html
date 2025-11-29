@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rocket Squad Resume Creator</title>
+    <style>
+        :root {
+            --primary-color: #ff4400;
+            --secondary-color: #ff6a00;
+            --accent-color: #ff0000;
+            --highlight-color: #ff9500;
+            --light-color: #fff5f0;
+            --dark-color: #1a0a00;
+            --success-color: #ff7700;
+            --shadow: 0 4px 15px rgba(255, 68, 0, 0.3);
+            --fire-gradient: linear-gradient(135deg, #ff4400 0%, #ff6a00 50%, #ff0000 100%);
+            --bg-gradient: linear-gradient(135deg, #1a0a00 0%, #2c0f00 50%, #1a0a00 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--light-color);
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+            padding: 0 10px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            height: 70px;
+            filter: drop-shadow(0 0 10px rgba(255, 68, 0, 0.7));
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .logo-text h1 {
+            color: var(--highlight-color);
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            text-shadow: 0 0 10px rgba(255, 68, 0, 0.7);
+            letter-spacing: 2px;
+            margin: 0;
+            line-height: 1;
+        }
+
+        .logo-text .tagline {
+            color: var(--light-color);
+            font-size: clamp(0.9rem, 3vw, 1.3rem);
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .form-container, .preview-container {
+            flex: 1;
+            min-width: 280px;
+            background: rgba(26, 10, 0, 0.8);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            border: 1px solid rgba(255, 68, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-container::before, .preview-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--accent-color), var(--highlight-color), var(--accent-color));
+        }
+
+        .preview-container {
+            background: rgba(26, 10, 0, 0.8);
+        }
+
+        h1 {
+            color: var(--highlight-color);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+        }
+
+        h2 {
+            color: var(--light-color);
+            margin: 20px 0 10px;
+            font-size: clamp(1.1rem, 3vw, 1.3rem);
+        }
+
+        .section {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .section::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--highlight-color), transparent);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--light-color);
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 68, 0, 0.5);
+            border-radius: 8px;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            transition: all 0.3s;
+            background-color: rgba(40, 20, 0, 0.7);
+            color: var(--light-color);
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--highlight-color);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(255, 149, 0, 0.3);
+            background-color: rgba(50, 25, 0, 0.9);
+        }
+
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .radio-option input[type="radio"] {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--highlight-color);
+            border-radius: 50%;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .radio-option input[type="radio"]:checked::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 10px;
+            height: 10px;
+            background: var(--highlight-color);
+            border-radius: 50%;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--accent-color), var(--highlight-color));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            font-weight: 600;
+            transition: all 0.3s;
+            display: block;
+            margin: 20px auto;
+            width: 200px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(255, 68, 0, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 68, 0, 0.6);
+            background: linear-gradient(135deg, var(--highlight-color), var(--accent-color));
+        }
+
+        .image-upload {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .image-preview {
+            width: clamp(120px, 25vw, 150px);
+            height: clamp(120px, 25vw, 150px);
+            border-radius: 50%;
+            background-color: rgba(40, 20, 0, 0.7);
+            margin: 0 auto 15px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--highlight-color);
+            box-shadow: 0 0 15px rgba(255, 149, 0, 0.5);
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-upload label {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-color), var(--highlight-color));
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(255, 68, 0, 0.4);
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+        }
+
+        .image-upload label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 68, 0, 0.6);
+        }
+
+        .image-upload input[type="file"] {
+            display: none;
+        }
+
+        .resume-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--accent-color);
+            flex-wrap: wrap;
+        }
+
+        .resume-photo {
+            width: clamp(100px, 20vw, 120px);
+            height: clamp(100px, 20vw, 120px);
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 20px;
+            margin-bottom: 10px;
+            border: 3px solid var(--highlight-color);
+            box-shadow: 0 0 15px rgba(255, 149, 0, 0.5);
+        }
+
+        .resume-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .resume-personal-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .resume-personal-info h2 {
+            margin-top: 0;
+            color: var(--highlight-color);
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+        }
+
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(40, 20, 0, 0.7);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+        }
+
+        .resume-section {
+            margin-bottom: 25px;
+        }
+
+        .education-item, .experience-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(40, 20, 0, 0.5);
+            border-radius: 8px;
+            border-left: 3px solid var(--highlight-color);
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-tag {
+            background: linear-gradient(135deg, var(--accent-color), var(--highlight-color));
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: clamp(0.7rem, 2.5vw, 0.8rem);
+            box-shadow: 0 2px 5px rgba(255, 68, 0, 0.4);
+        }
+
+        .print-btn {
+            background: linear-gradient(135deg, var(--success-color), #ff9500);
+            margin-top: 20px;
+        }
+
+        .print-btn:hover {
+            background: linear-gradient(135deg, #ff8800, #ff7700);
+        }
+
+        .flame-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.1;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 68, 0, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 106, 0, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(255, 0, 0, 0.3) 0%, transparent 50%);
+        }
+
+        .fire-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, #ff4400, transparent);
+            border-radius: 50%;
+            opacity: 0;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* Mobile-specific adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .form-container, .preview-container {
+                padding: 15px;
+                min-width: unset;
+                width: 100%;
+            }
+            
+            .resume-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .resume-photo {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .logo-container {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+            
+            .logo-text {
+                align-items: center;
+            }
+            
+            .logo {
+                height: 60px;
+            }
+            
+            .contact-info {
+                justify-content: center;
+            }
+            
+            button {
+                width: 90%;
+                max-width: 250px;
+            }
+        }
+
+        /* Small mobile devices */
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            
+            .form-container, .preview-container {
+                padding: 12px;
+                border-radius: 10px;
+            }
+            
+            .image-preview {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .resume-photo {
+                width: 90px;
+                height: 90px;
+            }
+            
+            .radio-group {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .contact-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .contact-item {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            input[type="text"],
+            input[type="email"],
+            input[type="tel"],
+            textarea {
+                padding: 10px;
+            }
+        }
+
+        /* Tablet adjustments */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container {
+                gap: 25px;
+            }
+            
+            .form-container, .preview-container {
+                padding: 20px;
+            }
+            
+            .logo {
+                height: 65px;
+            }
+        }
+
+        /* Large screens */
+        @media (min-width: 1200px) {
+            .container {
+                gap: 30px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                color: black;
+                padding: 0;
+            }
+            
+            .container {
+                display: block;
+            }
+            
+            .form-container, .flame-effect, .fire-particles, button {
+                display: none;
+            }
+            
+            .preview-container {
+                background: white;
+                color: black;
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+            
+            .resume-personal-info h2 {
+                color: #333;
+            }
+            
+            .contact-item {
+                background: #f5f5f5;
+                color: #333;
+            }
+            
+            .education-item, .experience-item {
+                background: #f9f9f9;
+                color: #333;
+            }
+            
+            .skill-tag {
+                background: #e0e0e0;
+                color: #333;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="flame-effect"></div>
+    <div class="fire-particles" id="fire-particles"></div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <img src="https://uploads.onecompiler.io/43bfh73f5/443p9mm5c/f883b649-b042-4b41-8618-0d4c12c7cb49_removalai_preview.png" alt="Rocket Squad Logo" class="logo">
+                <div class="logo-text">
+                    <h1>ROCKET SQUAD</h1>
+                    <div class="tagline">Resume Creator - Launch Your Career!</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-container">
+            <h1>Build Your Resume</h1>
+            
+            <form id="resume-form">
+                <div class="section">
+                    <h2>Profile Picture</h2>
+                    <div class="image-upload">
+                        <div class="image-preview">
+                            <img id="profile-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff9500' d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Profile Preview">
+                        </div>
+                        <label for="profile-image">Upload Your Photo</label>
+                        <input id="profile-image" type="file" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Personal Information</h2>
+                    <div class="form-group">
+                        <label for="full-name">Full Name</label>
+                        <input type="text" id="full-name" placeholder="Enter your full name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="male" name="gender" value="Male">
+                                <label for="male">Male</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="female" name="gender" value="Female">
+                                <label for="female">Female</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="other" name="gender" value="Other">
+                                <label for="other">Other</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nationality">Nationality</label>
+                        <input type="text" id="nationality" placeholder="Enter your nationality" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" placeholder="Enter your phone number" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" placeholder="Enter your email address" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gmail">Gmail Address</label>
+                        <input type="email" id="gmail" placeholder="Enter your Gmail address">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Education</h2>
+                    <div class="form-group">
+                        <label for="master">Master's Degree</label>
+                        <input type="text" id="master" placeholder="Master's degree details">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="graduation">Graduation</label>
+                        <input type="text" id="graduation" placeholder="Graduation details">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hsc">Higher Secondary (HSC)</label>
+                        <input type="text" id="hsc" placeholder="HSC details">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ssc">Secondary (SSC)</label>
+                        <input type="text" id="ssc" placeholder="SSC details">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="other-education">Other Qualifications</label>
+                        <input type="text" id="other-education" placeholder="Other qualifications">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Work Experience</h2>
+                    <div class="form-group">
+                        <textarea id="experience" rows="6" placeholder="Describe your work experience"></textarea>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Skills</h2>
+                    <div class="form-group">
+                        <textarea id="skills" rows="4" placeholder="List your skills (separate with commas)"></textarea>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Personal Attributes</h2>
+                    <div class="form-group">
+                        <textarea id="attributes" rows="4" placeholder="Describe your personal attributes"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" id="generate-resume">Create Resume</button>
+            </form>
+        </div>
+
+        <div class="preview-container">
+            <h1>Resume Preview</h1>
+            <div id="resume-output">
+                <div class="resume-header">
+                    <div class="resume-photo">
+                        <img id="resume-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff9500' d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Profile Photo">
+                    </div>
+                    <div class="resume-personal-info">
+                        <h2 id="resume-name">Your Name</h2>
+                        <div class="contact-info">
+                            <div class="contact-item">
+                                <span id="resume-phone">Phone: </span>
+                            </div>
+                            <div class="contact-item">
+                                <span id="resume-email">Email: </span>
+                            </div>
+                            <div class="contact-item">
+                                <span id="resume-gmail">Gmail: </span>
+                            </div>
+                            <div class="contact-item">
+                                <span id="resume-nationality">Nationality: </span>
+                            </div>
+                            <div class="contact-item">
+                                <span id="resume-gender">Gender: </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="resume-section">
+                    <h2>Education</h2>
+                    <div id="resume-education">
+                        <p>Your education details will appear here.</p>
+                    </div>
+                </div>
+
+                <div class="resume-section">
+                    <h2>Work Experience</h2>
+                    <div id="resume-experience">
+                        <p>Your work experience will appear here.</p>
+                    </div>
+                </div>
+
+                <div class="resume-section">
+                    <h2>Skills</h2>
+                    <div id="resume-skills" class="skills-list">
+                        <p>Your skills will appear here.</p>
+                    </div>
+                </div>
+
+                <div class="resume-section">
+                    <h2>Personal Attributes</h2>
+                    <div id="resume-attributes">
+                        <p>Your personal attributes will appear here.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="print-btn" id="print-resume">Print Resume</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create fire particles
+            const particlesContainer = document.getElementById('fire-particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = Math.random() * 100 + 50 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+            
+            const form = document.getElementById('resume-form');
+            const profileImageInput = document.getElementById('profile-image');
+            const profilePreview = document.getElementById('profile-preview');
+            const resumePhoto = document.getElementById('resume-photo');
+            
+            // Handle profile image upload and preview
+            profileImageInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        profilePreview.src = e.target.result;
+                        resumePhoto.src = e.target.result;
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Handle form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateResume();
+                
+                // Add a little fire animation on submit
+                const button = document.getElementById('generate-resume');
+                button.innerHTML = '🔥 Creating...';
+                setTimeout(() => {
+                    button.innerHTML = 'Resume Created!';
+                    setTimeout(() => {
+                        button.innerHTML = 'Create Resume';
+                    }, 2000);
+                }, 1000);
+            });
+            
+            // Print resume functionality
+            document.getElementById('print-resume').addEventListener('click', function() {
+                const resumeContent = document.getElementById('resume-output').innerHTML;
+                const originalContent = document.body.innerHTML;
+                
+                document.body.innerHTML = `
+                    <div style="max-width: 800px; margin: 0 auto; padding: 20px;">
+                        ${resumeContent}
+                    </div>
+                `;
+                
+                window.print();
+                document.body.innerHTML = originalContent;
+                // Re-attach event listeners after printing
+                document.getElementById('print-resume').addEventListener('click', arguments.callee);
+            });
+            
+            function updateResume() {
+                // Update personal information
+                document.getElementById('resume-name').textContent = document.getElementById('full-name').value || 'Your Name';
+                document.getElementById('resume-phone').textContent = 'Phone: ' + (document.getElementById('phone').value || 'Not provided');
+                document.getElementById('resume-email').textContent = 'Email: ' + (document.getElementById('email').value || 'Not provided');
+                document.getElementById('resume-gmail').textContent = 'Gmail: ' + (document.getElementById('gmail').value || 'Not provided');
+                document.getElementById('resume-nationality').textContent = 'Nationality: ' + (document.getElementById('nationality').value || 'Not provided');
+                
+                // Update gender
+                const genderRadios = document.getElementsByName('gender');
+                let selectedGender = 'Not specified';
+                for (const radio of genderRadios) {
+                    if (radio.checked) {
+                        selectedGender = radio.value;
+                        break;
+                    }
+                }
+                document.getElementById('resume-gender').textContent = 'Gender: ' + selectedGender;
+                
+                // Update education
+                const educationDiv = document.getElementById('resume-education');
+                educationDiv.innerHTML = '';
+                
+                const educationFields = [
+                    { id: 'master', label: 'Master\'s Degree' },
+                    { id: 'graduation', label: 'Graduation' },
+                    { id: 'hsc', label: 'Higher Secondary (HSC)' },
+                    { id: 'ssc', label: 'Secondary (SSC)' },
+                    { id: 'other-education', label: 'Other Qualifications' }
+                ];
+                
+                let hasEducation = false;
+                educationFields.forEach(field => {
+                    const value = document.getElementById(field.id).value;
+                    if (value) {
+                        const educationItem = document.createElement('div');
+                        educationItem.className = 'education-item';
+                        educationItem.innerHTML = `<strong>${field.label}:</strong> ${value}`;
+                        educationDiv.appendChild(educationItem);
+                        hasEducation = true;
+                    }
+                });
+                
+                if (!hasEducation) {
+                    educationDiv.innerHTML = '<p>No education information provided.</p>';
+                }
+                
+                // Update experience
+                const experience = document.getElementById('experience').value;
+                document.getElementById('resume-experience').innerHTML = experience ? 
+                    `<p>${experience.replace(/\n/g, '<br>')}</p>` : 
+                    '<p>No experience information provided.</p>';
+                
+                // Update skills
+                const skillsText = document.getElementById('skills').value;
+                const skillsDiv = document.getElementById('resume-skills');
+                skillsDiv.innerHTML = '';
+                
+                if (skillsText) {
+                    const skills = skillsText.split(',').map(skill => skill.trim()).filter(skill => skill);
+                    skills.forEach(skill => {
+                        const skillTag = document.createElement('div');
+                        skillTag.className = 'skill-tag';
+                        skillTag.textContent = skill;
+                        skillsDiv.appendChild(skillTag);
+                    });
+                } else {
+                    skillsDiv.innerHTML = '<p>No skills provided.</p>';
+                }
+                
+                // Update attributes
+                const attributes = document.getElementById('attributes').value;
+                document.getElementById('resume-attributes').innerHTML = attributes ? 
+                    `<p>${attributes.replace(/\n/g, '<br>')}</p>` : 
+                    '<p>No personal attributes provided.</p>';
+            }
+            
+            // Initialize the resume with placeholder values
+            updateResume();
+        });
+    </script>
+</body>
+</html>
